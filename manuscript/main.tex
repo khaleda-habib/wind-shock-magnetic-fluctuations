@@ -1,0 +1,262 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array,float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\graphicspath{{figures/}}
+\raggedbottom
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+
+\title{\textbf{Magnetic fluctuation modification across interplanetary shocks}\\[5pt]\large A Wind spacecraft case study of shock geometry, compression and spectral robustness}
+\author{Khaleda Habib}
+\date{}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+
+We investigate magnetic fluctuation modification across six fast-forward interplanetary shocks observed by Wind, selected to span magnetic obliquity while retaining comparable density compression where possible. High-resolution vector magnetic fields and proton moments were used to estimate shock parameters and upstream/downstream trace power spectral densities (PSDs). A gap-aware Welch implementation was checked against uninterrupted data and synthetic signals. The primary analysis uses 10-minute windows separated from the shock by a one-minute buffer and a spacecraft-frame frequency band of 0.02--0.20 Hz. All six events show enhanced downstream band power in all 35 successful primary-quality configurations (baseline ratios 4.19--99.68). Complete separation of the quasi-perpendicular and quasi-parallel groups occurs in four of five comparable configurations for absolute power and three of five for normalized power. The relative response of two nearly compression-matched events reverses at larger buffers. Three events show consistently positive fitted slope changes, whereas the remaining events are analysis-dependent. These observations establish a robust enhancement within the selected cases, but not a universal geometry dependence or a causal mechanism.
+
+\end{abstract}
+
+\smallskip\noindent\textbf{Keywords:} interplanetary shocks; solar wind; magnetic obliquity; power spectral density; Wind; sensitivity analysis.
+
+\section{Introduction}
+
+Collisionless interplanetary shocks compress and restructure the solar wind. Magnetic fluctuations in their vicinity can reflect pre-existing upstream structure, compression, wave activity and downstream evolution. Their characterization is relevant to understanding shock environments and motivates studies of energetic-particle transport, although magnetic spectra alone do not measure particle acceleration.
+
+Prior observational work has examined upstream and downstream fluctuation properties across large shock samples \citep{borovsky2020} and the evolution of shocked solar wind \citep{pitna2021}. This case study complements those investigations by using high-resolution magnetic data, comparing absolute and normalized power, and explicitly testing how near-shock interval and frequency selection affect conclusions.
+
+Research question: How do magnetic obliquity and density compression relate to changes in near-shock magnetic fluctuation power and fitted spectral scaling, and how stable are the observed relationships under alternative analysis choices?
+
+\clearpage
+\section{Data and event selection}
+
+Wind Magnetic Field Investigation (MFI, WI\_H2\_MFI) vector data in geocentric solar ecliptic coordinates and Solar Wind Experiment (SWE, WI\_H1\_SWE) proton density and velocity data were obtained from NASA CDAWeb. Magnetic cadence is approximately 0.092 s in the analyzed intervals; SWE proton data have nominal 92-s resolution. Shock times, catalog obliquity, density compression and timing uncertainties were drawn from the CfA Wind shock database \citep{nasa,cfa}.
+
+A catalog of 120 fast-forward events from 2010--2018 was assembled; 91 candidates entered the measurement-quality screening exercise. Catalog selection targeted quasi-parallel (\ensuremath{\theta} \ensuremath{\leq} 30\ensuremath{^{\circ}}), intermediate (35--55\ensuremath{^{\circ}}), and quasi-perpendicular (\ensuremath{\theta} \ensuremath{\geq} 60\ensuremath{^{\circ}}) events, with angle-uncertainty restrictions for the extreme groups. The intermediate category is a project-specific transition-region bin, not a third conventional shock class. The initial strict protocol admitted 5/91 events; the revised protocol admitted 55/91 (4 parallel, 4 intermediate, 47 perpendicular). These are candidate-pool counts, not unbiased estimates of event occurrence.
+
+Six cases were retained after comparing local normal estimates, catalog compression, timing, alternative averaging intervals and visual transitions. Selection prioritized comparable compression and reasonable geometry agreement before the comparative PSDs were inspected. No additional cataloged fast-forward shock was found within \ensuremath{\pm}20 min for these six cases in the collected catalog; this does not rule out other discontinuities. The 8 January 2018 pilot was reserved for pipeline checks because its normal estimates disagree and its downstream nonlinear-fit plasma quality is problematic.
+
+\begin{table}[H]
+\centering
+\caption{Selected events and baseline shock parameters. Catalog angle is the primary grouping variable; local estimates are diagnostics.}
+\label{tab:events}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l c c c c}
+\toprule
+ID & Crossing UTC & Catalog \ensuremath{\theta} (\ensuremath{^{\circ}}) & MC / VC / MX3 (\ensuremath{^{\circ}}) & Density ratio & Timing \ensuremath{\pm}s \\
+\midrule
+QP1 & 2016-10-12 21:15:34.500 & 20.5 & 15.0 / 35.2 / 21.6 & 2.765 & 10 \\
+QP2 & 2012-06-16 09:03:31.500 & 21.3 & 9.8 / 29.1 / 10.0 & 2.898 & 20 \\
+IM1 & 2012-09-03 11:21:49.500 & 40.3 & 35.3 / 45.7 / 37.5 & 2.770 & 20 \\
+QT1 & 2012-05-21 18:31:31.500 & 66.7 & 64.2 / 66.0 / 64.8 & 2.902 & 10 \\
+QT2 & 2015-06-21 16:04:10.500 & 88.1 & 80.1 / 88.9 / 83.0 & 2.674 & 50 \\
+QT3 & 2015-05-06 00:55:49.500 & 87.5 & 76.9 / 80.2 / 79.8 & 2.313 & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Shock geometry and compression}
+
+For upstream and downstream means $\mathbf{B}_u$, $\mathbf{B}_d$, $\mathbf{V}_u$ and $\mathbf{V}_d$, define $\Delta\mathbf{B}$ = $\mathbf{B}_d$ \ensuremath{-} $\mathbf{B}_u$ and $\Delta\mathbf{V}$ = $\mathbf{V}_d$ \ensuremath{-} $\mathbf{V}_u$. The magnetic coplanarity (MC), velocity approximation (VC) and mixed-mode (MX3) normal directions are proportional to the following vectors \citep[see also the CfA shock database][]{abraham1972}:
+
+\begin{equation}
+\begin{aligned}
+\mathbf n_{\mathrm{MC}} &\propto (\mathbf B_u\times\mathbf B_d)\times\Delta\mathbf B,\\
+\mathbf n_{\mathrm{VC}} &\propto \Delta\mathbf V,\\
+\mathbf n_{\mathrm{MX3}} &\propto (\Delta\mathbf B\times\Delta\mathbf V)\times\Delta\mathbf B.
+\end{aligned}
+\end{equation}
+
+\begin{equation}
+\begin{aligned}
+\theta_{Bn} &= \operatorname{atan2}\!\left(\lVert\mathbf B_u\times\mathbf n\rVert,\left|\mathbf B_u\cdot\mathbf n\right|\right),\\
+r_n &= \frac{\langle n_d\rangle}{\langle n_u\rangle},\qquad
+r_B = \frac{\langle |\mathbf B_d|\rangle}{\langle |\mathbf B_u|\rangle}.
+\end{aligned}
+\end{equation}
+
+Angles are converted to degrees and restricted to 0--90\ensuremath{^{\circ}} by the absolute dot product. The velocity-only approximation is not an exact general MHD normal solution. Local estimates are sensitive to interval choice and are not treated as independent ground truth.
+
+\clearpage
+\section{Spectral methodology and validation}
+
+\subsection{Measurement quality and gap-aware Welch estimator}
+
+The baseline windows relative to catalog crossing are [\ensuremath{-}11, \ensuremath{-}1] min upstream and [+1, +11] min downstream. CDF fill values and out-of-range data are removed; positive finite proton density and all three velocity components are required. Baseline plasma windows require at least four complete samples on each side. Magnetic windows require \ensuremath{\geq}95\% nominal coverage, no invalid vectors, a median cadence between 0.08 and 0.11 s, and at least three complete Welch blocks per side. Adjacent timestamps differing from median cadence by more than 10\% split the series into contiguous runs; no time-domain interpolation bridges gaps.
+
+For each contiguous run, component PSDs are estimated with Hann windows of 2,048 points, 50\% overlap and linear detrending \citep{welch1967}. The trace PSD is the sum of the three component PSDs. Run estimates are combined with weights proportional to their number of complete blocks. At 0.092 s cadence the block length is approximately 188 s, and the nominal frequency spacing is 0.00531 Hz. The six-event baseline uses matched upstream/downstream frequency grids; neither side is truncated to match the other's sample count.
+
+\subsection{Observables and sensitivity tests}
+
+\begin{equation}
+P=\int_{f_{\min}}^{f_{\max}} S_B(f)\,\mathrm df,\qquad
+R_P=\frac{P_d}{P_u},\qquad
+R_{\mathrm{norm}}=\frac{R_P}{r_B^2}.
+\end{equation}
+
+The band integral is approximated by trapezoidal integration over the available bins inside the requested band (not endpoint-interpolated). The slope $\alpha$ is estimated by ordinary least squares of $\log_{10} S_B$ on $\log_{10} f$; $\Delta\alpha=\alpha_d-\alpha_u$. Positive $\Delta\alpha$ denotes flattening. The full-window relative RMS, computed using fluctuations about the vector mean and divided by its magnitude, is distinct from normalized band power, which uses the squared mean field magnitude.
+
+Frequency bands: 0.02--0.20, 0.03--0.15 and 0.04--0.25 Hz. Time sensitivity: 5, 10 and 15 min windows and 1, 2 and 3 min buffers, varied one at a time. The five-minute test requires two blocks per side and is exploratory; other configurations require three. Removing six duplicate baselines leaves 42 attempted configurations, 37 successful, including 35 primary-quality and two exploratory. Five fail the complete-block requirement.
+
+\subsection{Method checks}
+
+The plasma audit found sufficient samples for 23/91 events using flag-10 nonlinear fits and 84/91 using moment-based values. For 23 events with matched good-fit timestamps, the median absolute relative difference in compression between methods was 0.737\%. Agreement on good-fit cases does not validate failed-fit measurements. Moment-based compression differed from the catalog by \ensuremath{\leq}15\% for 71/84 moment-eligible cases; catalog agreement is a screening diagnostic, not an independent accuracy test.
+
+Gap-aware spectra matched conventional Welch spectra for the uninterrupted pilot. In 1,000 synthetic gap tests (two imposed spectral exponents), the \ensuremath{\geq}3-block rule admitted 667 configurations; pooled 90th-percentile additional slope errors were approximately 0.11--0.14 and power errors 11--14\%, depending on exponent. These quantify simulated gap-related sensitivity, not event-specific confidence intervals. The corrected angle function passed five vector tests; the final pilot reproduced 15 stored numerical quantities, and recovered notebook functions reproduced 11 QP1 quantities.
+
+\clearpage
+\section{Results: baseline spectra}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig1.png}
+\caption{Upstream and downstream trace magnetic PSDs. Gray shading marks 0.02--0.20 Hz; dashed lines show log--log fits. Frequency is in the spacecraft frame. Supplied project figure.}
+\label{fig:psd}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Baseline spectral and fluctuation diagnostics. $R_{\mathrm{norm}}$ is band power normalized by $r_B^2$; $R_{\mathrm{RMS}}$ is the full-window relative RMS ratio.}
+\label{tab:baseline}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c c c c c c}
+\toprule
+ID & $\alpha_u$ & $\alpha_d$ & $R_u^2 / R_d^2$ & $R_P$ & $R_{\mathrm{norm}}$ & $R_{\mathrm{RMS}}$ & Blocks u/d \\
+\midrule
+QP1 & \ensuremath{-}0.573 & \ensuremath{-}0.931 & 0.265 / 0.835 & 5.33 & 1.526 & 2.051 & 4/5 \\
+QP2 & \ensuremath{-}1.590 & \ensuremath{-}1.757 & 0.498 / 0.870 & 5.14 & 0.576 & 1.121 & 3/4 \\
+IM1 & \ensuremath{-}1.946 & \ensuremath{-}0.740 & 0.850 / 0.668 & 4.19 & 0.703 & 1.878 & 5/5 \\
+QT1 & \ensuremath{-}1.785 & \ensuremath{-}1.669 & 0.820 / 0.881 & 12.39 & 1.809 & 1.037 & 4/5 \\
+QT2 & \ensuremath{-}1.780 & \ensuremath{-}1.206 & 0.877 / 0.662 & 99.68 & 17.848 & 1.232 & 3/3 \\
+QT3 & \ensuremath{-}2.060 & \ensuremath{-}1.792 & 0.920 / 0.853 & 10.17 & 2.065 & 1.396 & 5/4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All baseline band powers increase. QP1 and QP2 display upstream spectral curvature and poor single-power-law fits, so their slopes are descriptive rather than strong evidence of a turbulence scaling regime. QT2's extreme ratio reflects very low upstream band power (0.010438 nT$^2$), not the largest downstream band power (1.040430 nT$^2$). QT3 has relatively strong fits on both sides. Full-window relative RMS increases for all six, whereas baseline normalized band power decreases for QP2 and IM1.
+
+\clearpage
+\subsection{Geometry and density compression}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig2.png}
+\caption{Baseline absolute and normalized band power ratios versus catalog magnetic obliquity. Vertical bars are primary-quality sensitivity ranges, not confidence intervals. Dashed horizontal line: unity; dotted vertical line: 45\ensuremath{^{\circ}}. Replotted from reported results to separate overlapping labels.}
+\label{fig:geometry}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig3.png}
+\caption{Baseline power ratios versus density compression. The six cases do not define a unique relation between density compression and power amplification. Replotted from reported results.}
+\label{fig:compression}
+\end{figure}
+
+In the baseline, all three perpendicular cases exceed both parallel cases in absolute and normalized band power ratios. QT2 dominates the perpendicular mean; the baseline median absolute ratio is 12.39 for the three perpendicular events and 5.24 for the two parallel events. These are descriptive comparisons of deliberately selected cases, not population estimates.
+
+\clearpage
+\subsection{Matched compression and robustness}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig4.png}
+\caption{Absolute power amplification for the two nearly compression-matched events across six shared primary-quality configurations. Reconstructed from the reported ratios; the corrected two-panel source figure was not supplied. The baseline density ratios differ by about 0.14\%.}
+\label{fig:matched}
+\end{figure}
+
+The QT1/QP2 absolute amplification ratio is 2.41 at baseline, but the ranking reverses at the two- and three-minute buffers. Normalized power also reverses (as shown in the original two-panel project figure). Baseline matching does not imply identical compression at shifted windows or control for other plasma properties.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig5.png}
+\caption{Baseline estimates (symbols) and successful primary-quality sensitivity ranges (horizontal bars) for absolute power, normalized power and fitted slope change. Dashed lines mark unity or zero. Supplied corrected project figure.}
+\label{fig:sensitivity}
+\end{figure}
+
+Of five configurations with both parallel and all three perpendicular cases available, absolute complete separation occurs in four, normalized complete separation in three. The two-minute buffer is omitted from this group comparison because QT2 fails the block criterion; it is retained for the matched-pair comparison.
+
+\clearpage
+\section{Discussion}
+
+The most stable observation is downstream enhancement of band-integrated magnetic fluctuations. Across the 35 primary-quality configurations and two exploratory successful tests, every power ratio exceeds unity. This establishes robustness to the tested choices for these six events, rather than a new discovery of shock-associated amplification or evidence of 37 independent observations.
+
+The geometry-associated tendency is weaker. At baseline and all tested frequency ranges, perpendicular cases have greater absolute amplification; nevertheless QP2 exceeds QT1 and QT3 at larger buffers. At a two-minute buffer, QP2 upstream power decreases from 0.230628 to 0.064470 nT$^2$ (\ensuremath{-}72\%), while downstream power rises from 1.185947 to 1.495930 nT$^2$ (+26\%). The resulting ratio increases from 5.14 to 23.20. Real spatial/temporal variation and changes in Welch block composition both remain plausible explanations. These data do not isolate a wave mode or foreshock mechanism.
+
+QT2's baseline ratio of 99.68 decreases to 29.79 at 15 minutes, in part because upstream power increases and downstream power decreases. Its normalized power remains above unity in every successful configuration. Normalization by mean-field magnitude accounts for a simple amplitude scaling but does not remove the effects of anisotropic compression, plasma conditions or the history of the shock.
+
+\begin{table}[H]
+\centering
+\caption{Primary-quality sensitivity ranges, based on successful configurations only.}
+\label{tab:robustness}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c c c}
+\toprule
+ID & Valid / planned\textsuperscript{1} & $R_P$ range & $R_{\mathrm{norm}}$ range & $\Delta\alpha$ range \\
+\midrule
+QP1 & 6/6 & 4.40--6.45 & 1.259--1.775 & \ensuremath{-}0.581 to +0.050 \\
+QP2 & 6/6 & 3.75--23.20 & 0.420--2.347 & \ensuremath{-}1.418 to +1.251 \\
+IM1 & 6/6 & 3.73--6.35 & 0.577--0.989 & +0.832 to +1.423 \\
+QT1 & 6/6 & 10.51--13.43 & 1.478--1.960 & \ensuremath{-}0.348 to +0.454 \\
+QT2 & 5/6 & 29.79--99.68 & 4.727--17.848 & +0.127 to +1.362 \\
+QT3 & 6/6 & 8.52--11.20 & 1.601--2.274 & +0.141 to +0.685 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\small \textsuperscript{1} Excludes the exploratory five-minute configuration. All six events have seven attempted unique configurations including that test.\par}
+
+The fitted slopes flatten consistently for IM1, QT2 and QT3. QP1, QP2 and QT1 change sign across tested configurations. No robust steepening pattern is established. In particular, IM1 normalized power is just below unity at its maximum (0.9886), so the consistent direction does not demonstrate statistically significant suppression.
+
+\section{Limitations}
+
+This purposively selected six-event sample cannot establish a population scaling law or causality. The single intermediate case is not a representative group. The analysis uses spacecraft-frame frequency rather than a common spatial scale or identified inertial/kinetic range. Nonstationary structures, uncertain crossing times (notably QT2), low plasma cadence, gap-dependent sample selection and weak power-law fits constrain interpretation. One-at-a-time sensitivity ranges are not confidence intervals, and neither Mach number, plasma beta, upstream solar wind type nor energetic-particle measurements were controlled. The synthetic validation addresses specific imposed signals and gaps; it does not quantify all physical or instrument uncertainties.
+
+\clearpage
+\section{Conclusions and future directions}
+
+This case study demonstrates consistent downstream magnetic band power enhancement in all six selected Wind shocks under the tested successful configurations. Absolute amplification generally favors the quasi-perpendicular cases but the ordering is not invariant to interval selection. Normalized power provides a complementary measure: enhancement is consistent for QP1, QT1, QT2 and QT3, suppression for IM1 and interval dependence for QP2. Fitted slopes show consistent flattening for three cases but do not establish a universal geometry dependence. Nearly identical baseline density compression is insufficient to guarantee comparable fluctuation amplification.
+
+Future work should expand the sample using a fixed predeclared screening protocol, record shock-specific Mach numbers, beta and upstream plasma type, and investigate localized wave activity with time-resolved spectra. More complete uncertainty assessment could include block-resampling and joint sensitivity tests, with a consistent comparison of physical scales. Energetic-particle observations would be required to connect the fluctuation measurements directly to particle acceleration.
+
+\section*{Data and reproducibility}
+
+The data are publicly available through NASA CDAWeb and the CfA shock catalog. The analysis was carried out in a Python/Jupyter environment using NumPy, SciPy, pandas, Matplotlib and cdflib. The local project retains CDF measurements, individual spectral CSVs, event-selection tables, validation and sensitivity results, and figures. A public code repository has not yet been established. Before release, archive the final notebook or modular scripts, environment specification, exact input CDF versions, event catalog URLs, screening logs and figure-generation scripts.
+
+Report provenance: Numerical results are transcribed from the completed notebook outputs provided by the researcher. Figure 1 and corrected Figure 5 are supplied images; Figures 2--4 were reconstructed from the reported values for presentation. The full notebook and raw CDF data were not available for an independent rerun in preparing this draft. The report is an independent research document, not a submitted or peer-reviewed publication.
+
+\FloatBarrier
+\begin{thebibliography}{9}
+\bibitem[Abraham-Shrauner(1972)]{abraham1972}
+Abraham-Shrauner, B. (1972). Determination of magnetohydrodynamic shock normals. Journal of Geophysical Research, 77, 736--739. \url{https://doi.org/10.1029/JA077i004p00736}
+\bibitem[Borovsky(2020)]{borovsky2020}
+Borovsky, J. E. (2020). A statistical analysis of the fluctuations in the upstream and downstream plasmas of 109 strong-compression interplanetary shocks at 1 AU. Journal of Geophysical Research: Space Physics, 125, e2019JA027518. \url{https://doi.org/10.1029/2019JA027518}
+\bibitem[Pitňa et~al.(2021)]{pitna2021}
+Pitňa, A., Šafránková, J., Němeček, Z., Ďurovcová, T., \& Kis, A. (2021). Turbulence upstream and downstream of interplanetary shocks. Frontiers in Physics, 8, 626768. \url{https://doi.org/10.3389/fphy.2020.626768}
+\bibitem[Welch(1967)]{welch1967}
+Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms. IEEE Transactions on Audio and Electroacoustics, 15, 70--73. \url{https://doi.org/10.1109/TAU.1967.1161901}
+\bibitem[NASA Space Physics Data Facility(n.d.)]{nasa}
+NASA Space Physics Data Facility. Wind MFI and SWE data products (WI\_H2\_MFI and WI\_H1\_SWE). \url{https://wind.nasa.gov/data_sources.php} ; \url{https://cdaweb.gsfc.nasa.gov/}
+\bibitem[Harvard-Smithsonian Center for Astrophysics(n.d.)]{cfa}
+Harvard-Smithsonian Center for Astrophysics. Interplanetary shock database, Wind events. \url{https://lweb.cfa.harvard.edu/shocks/wi_data/}
+\end{thebibliography}
+\end{document}

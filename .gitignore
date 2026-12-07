@@ -1,0 +1,43 @@
+
+
+# Raw spacecraft data
+data/raw/
+*.cdf
+*.cdf.part
+*.npz
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.pyo
+
+# Python environments
+.venv/
+venv/
+.env
+.env.*
+
+# Jupyter temporary files
+.ipynb_checkpoints/
+
+# macOS system files
+.DS_Store
+
+# Reproduced output
+results/reproduction/
+figures/reproduced/
+
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.synctex.gz
+*.toc
+*.fdb_latexmk
+*.fls
+
+# Editor settings
+.vscode/
+.idea/

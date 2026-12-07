@@ -1,0 +1,7 @@
+Event_ID,Shock_time_UTC,Group,Catalog_theta,Revised_MFI_files,Revised_SWE_files
+IM1,2012-09-03 11:21:49.500,Intermediate,40.3,data/raw/wi_h2_mfi_20120903_v05.cdf,data/raw/wi_h1_swe_20120903_v01.cdf
+QP1,2016-10-12 21:15:34.500,Quasi-parallel,20.5,data/raw/wi_h2_mfi_20161012_v05.cdf,data/raw/wi_h1_swe_20161012_v01.cdf
+QP2,2012-06-16 09:03:31.500,Quasi-parallel,21.3,data/raw/wi_h2_mfi_20120616_v05.cdf,data/raw/wi_h1_swe_20120616_v01.cdf
+QT1,2012-05-21 18:31:31.500,Quasi-perpendicular,66.7,data/raw/wi_h2_mfi_20120521_v05.cdf,data/raw/wi_h1_swe_20120521_v01.cdf
+QT2,2015-06-21 16:04:10.500,Quasi-perpendicular,88.1,data/raw/wi_h2_mfi_20150621_v05.cdf,data/raw/wi_h1_swe_20150621_v01.cdf
+QT3,2015-05-06 00:55:49.500,Quasi-perpendicular,87.5,data/raw/wi_h2_mfi_20150506_v05.cdf,data/raw/wi_h1_swe_20150506_v01.cdf
